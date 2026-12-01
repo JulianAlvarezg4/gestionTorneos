@@ -2,6 +2,7 @@ package com.example.gestionTorneos.controller;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.gestionTorneos.dto.PosicionCompetidor;
 import com.example.gestionTorneos.entity.Equipo;
 import com.example.gestionTorneos.entity.EquipoMiembro;
 import com.example.gestionTorneos.entity.Inscripcion;
@@ -20,6 +22,7 @@ import com.example.gestionTorneos.entity.Partida;
 import com.example.gestionTorneos.entity.Torneo;
 import com.example.gestionTorneos.entity.Usuario;
 import com.example.gestionTorneos.service.EquipoServ;
+import com.example.gestionTorneos.service.EstadisticaServ;
 import com.example.gestionTorneos.service.InscripcionServ;
 import com.example.gestionTorneos.service.PartidaServ;
 import com.example.gestionTorneos.service.TorneoServ;
@@ -34,12 +37,14 @@ public class TorneoCtrl {
     private final InscripcionServ inscripcionServ;
     private final EquipoServ equipoServ;
     private final PartidaServ partidaServ;
+    private final EstadisticaServ estadisticaServ;
 
-    public TorneoCtrl(TorneoServ torneoServ, InscripcionServ inscripcionServ, EquipoServ equipoServ, PartidaServ partidaServ){
+    public TorneoCtrl(TorneoServ torneoServ, InscripcionServ inscripcionServ, EquipoServ equipoServ, PartidaServ partidaServ, EstadisticaServ estadisticaServ){
         this.torneoServ = torneoServ;
         this.inscripcionServ = inscripcionServ;
         this.equipoServ = equipoServ;
         this.partidaServ = partidaServ;
+        this.estadisticaServ = estadisticaServ;
     }
 
     //Recupera el usuario de la sesion actual
@@ -205,6 +210,14 @@ public class TorneoCtrl {
                 modelo.addAttribute("misPartidasIds", misPartidasIds);
 
             }
+
+            List<PosicionCompetidor> tablaPosiciones = estadisticaServ.calcularTablaPosiciones(torneo);
+            List<PosicionCompetidor> podio = estadisticaServ.obtenerPodio(tablaPosiciones);
+            Map<String, Object> resumenTorneo = estadisticaServ.calcularResumenTorneo(torneo);
+
+            modelo.addAttribute("tablaPosiciones", tablaPosiciones);
+            modelo.addAttribute("podio", podio);
+            modelo.addAttribute("resumenTorneo", resumenTorneo);
             
             return "torneo-detalle";
             

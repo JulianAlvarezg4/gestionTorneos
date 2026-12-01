@@ -4,6 +4,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -48,7 +49,7 @@ public class AutenticacionCtrl {
         
         try {
             usuarioServ.registrarJugador(usuario);
-            attrRedireccion.addFlashAttribute("mesajeExito", "Registro Exitoso. Ya puedes iniciar sesion");
+            attrRedireccion.addFlashAttribute("mensajeExito", "Registro Exitoso. Ya puedes iniciar sesion");
             return "redirect:/iniciar-sesion";
         } catch (IllegalArgumentException | IllegalStateException e){
             modelo.addAttribute("mensajeError", e.getMessage());
@@ -86,14 +87,66 @@ public class AutenticacionCtrl {
     @GetMapping("/inicio")
     public String mostrarInicio(HttpSession sesion, Model modelo){
         
-        Usuario usuario = (Usuario) sesion.getAttribute("usuarioSesion");
-        if (usuario == null) {
-            return "redirect:/inciar-sesion";
+        Usuario usuarioSesion = (Usuario) sesion.getAttribute("usuarioSesion");
+        
+        if (usuarioSesion == null) {
+            return "redirect:/iniciar-sesion";
+        }
+
+        Usuario usuario = usuarioServ.obtenerUsuarioPorId(usuarioSesion.getIdUsuario());
+        String rol = usuario.getRol().getNombreRol();
+        sesion.setAttribute("usuarioSesion", usuario);
+        sesion.setAttribute("rolUsuario", rol);
+
+        if ("ADMINISTRADOR".equals(rol)) {
+            modelo.addAttribute("solicitudesRol", usuarioServ.listarSolicitudesRol());
         }
 
         modelo.addAttribute("usuario", usuario);
-        modelo.addAttribute("rol", sesion.getAttribute("rolUsuario"));
+        modelo.addAttribute("rol", rol);
+
         return "inicio";
+
+    }
+
+    @PostMapping("/solicitar-rol")
+    public String solicitarCambioRol(@RequestParam("rolSolicitado") String rolSolicitado, HttpSession sesion, RedirectAttributes attrRedireccion){
+
+        Usuario usuario = (Usuario) sesion.getAttribute("usuarioSesion");
+        
+        if (usuario == null) {
+            return "redirect:/iniciar-sesion";
+        }
+
+        try {
+            Usuario actualizado = usuarioServ.solicitarCambioRol(usuario.getIdUsuario(), rolSolicitado);
+            sesion.setAttribute("usuarioSesion", actualizado);
+            attrRedireccion.addFlashAttribute("mensajeExito", "Solicitud enviada para el rol " + actualizado.getRolSolicitado() + ". Un administrador la revisara pronto.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            attrRedireccion.addFlashAttribute("mensajeError", e.getMessage());
+        }
+
+        return "redirect:/inicio";
+
+    }
+
+    @PostMapping("/gestion-roles/{idUsuario}")
+    public String gestionarSolicitudRol(@PathVariable("idUsuario") Long idUsuario, @RequestParam("decision") String decision, HttpSession sesion, RedirectAttributes attrRedireccion){
+
+        Usuario admin = (Usuario) sesion.getAttribute("usuarioSesion");
+        
+        if (admin == null) {
+            return "redirect:/iniciar-sesion";
+        }
+
+        try {
+            usuarioServ.procesarSolicitudRol(idUsuario, decision, admin);
+            attrRedireccion.addFlashAttribute("mensajeExito", "Solicitud de cambio de rol actualizada correctamente.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            attrRedireccion.addFlashAttribute("mensajeError", e.getMessage());
+        }
+
+        return "redirect:/inicio";
 
     }
 
@@ -102,6 +155,7 @@ public class AutenticacionCtrl {
 
         sesion.invalidate();
         attrRedireccion.addFlashAttribute("mensajeExito", "Has cerrado sesion correctamente");
+
         return "redirect:/iniciar-sesion";
 
     }

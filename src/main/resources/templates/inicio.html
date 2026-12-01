@@ -8,18 +8,22 @@
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
 
-    <nav id="barra-nav-inicio" class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div id="marca-sistema" class="flex items-center gap-3">
+    <!-- Barra superior de navegación -->
+    <nav id="nav-principal" class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div id="marca-nav" class="flex items-center gap-4">
             <span class="text-lg font-bold text-emerald-400">Torneos eSports</span>
-            <span id="etiqueta-rol" th:text="${rol}"
+            <span id="badge-rol" th:text="${rol}"
                   class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-700 text-emerald-300 border border-emerald-500/40">
                 ROL
             </span>
         </div>
 
-        <div id="info-usuario-nav" class="flex items-center gap-4">
-            <span class="text-sm text-slate-300">
-                Bienvenido, <strong id="txt-nombre-usuario" th:text="${usuario.nombreUsuario}" class="text-white">Usuario</strong>
+        <div id="acciones-nav" class="flex flex-wrap items-center gap-4">
+            <a id="lnk-nav-estadisticas" th:href="@{/estadisticas}" class="text-sm text-slate-300 hover:text-emerald-400 transition">
+                Ranking y Estadísticas
+            </a>
+            <span id="txt-saludo-usuario" class="text-sm text-slate-300">
+                Hola, <strong th:text="${usuario.nombreUsuario}" class="text-white">Usuario</strong>
             </span>
             <a id="btn-cerrar-sesion" th:href="@{/cerrar-sesion}"
                class="px-3 py-1.5 text-sm font-medium bg-red-600 hover:bg-red-700 text-white rounded-lg transition">
@@ -28,14 +32,15 @@
         </div>
     </nav>
 
-    <main id="contenedor-panel" class="flex-1 max-w-5xl w-full mx-auto p-6 space-y-6">
-        <header id="encabezado-panel">
-            <h1 id="titulo-panel" class="text-2xl font-bold text-white">Panel de Control</h1>
-            <p id="desc-panel" class="text-sm text-slate-400 mt-1">
-                Sesión iniciada con el correo <span id="txt-correo-usuario" th:text="${usuario.correo}" class="text-slate-200"></span>.
+    <main id="contenedor-principal" class="flex-1 max-w-6xl w-full mx-auto p-6 space-y-8">
+        <header id="encabezado-bienvenida" class="bg-slate-800 border border-slate-700 rounded-xl p-6">
+            <h1 id="titulo-panel" class="text-2xl font-bold text-white">Panel Principal</h1>
+            <p id="subtitulo-panel" class="text-sm text-slate-400 mt-1">
+                Gestiona tus torneos, equipos y partidas desde un solo lugar según tus permisos asignados.
             </p>
         </header>
 
+        <!-- Alertas de retroalimentación -->
         <div id="alerta-exito-inicio" th:if="${mensajeExito}"
              class="p-3 rounded-lg bg-emerald-900/50 border border-emerald-500 text-emerald-200 text-sm">
             <span th:text="${mensajeExito}"></span>
@@ -46,85 +51,200 @@
             <span th:text="${mensajeError}"></span>
         </div>
 
-        <section id="sec-panel-admin" th:if="${rol == 'ADMINISTRADOR'}" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div id="card-admin-torneos" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
-                <div>
-                    <h2 class="text-lg font-semibold text-emerald-400">Gestión de Torneos</h2>
-                    <p class="text-sm text-slate-400 mt-2">Configuración de convocatorias, cupos, modalidades y estados de torneo.</p>
+        <!-- Panel exclusivo para ADMINISTRADOR -->
+        <section id="sec-panel-admin" th:if="${rol == 'ADMINISTRADOR'}" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div id="card-admin-torneos" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold text-emerald-400">Gestión de Torneos</h2>
+                        <p class="text-sm text-slate-400 mt-2">Configuración de convocatorias, cupos, modalidades y estados de torneo.</p>
+                    </div>
+                    <a id="lnk-admin-torneos" th:href="@{/torneos}"
+                       class="mt-4 inline-block text-center py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
+                        Gestionar Torneos
+                    </a>
                 </div>
-                <a id="lnk-admin-torneos" th:href="@{/torneos}"
-                   class="mt-4 inline-block text-center py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
-                    Gestionar Torneos
-                </a>
+
+                <div id="card-admin-inscripciones" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold text-emerald-400">Inscripciones y Llaves</h2>
+                        <p class="text-sm text-slate-400 mt-2">Aprueba participantes desde el detalle de cada torneo, genera enfrentamientos y valida resultados.</p>
+                    </div>
+                    <a id="lnk-admin-llaves" th:href="@{/torneos}"
+                       class="mt-4 inline-block text-center py-2 px-4 bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white text-sm font-semibold rounded-lg transition">
+                        Ir a Mis Torneos
+                    </a>
+                </div>
+
+                <div id="card-admin-estadisticas" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold text-emerald-400">Estadísticas y Ranking</h2>
+                        <p class="text-sm text-slate-400 mt-2">Consulta las métricas globales de tus competencias y el ranking histórico acumulado.</p>
+                    </div>
+                    <a id="lnk-admin-estadisticas" th:href="@{/estadisticas}"
+                       class="mt-4 inline-block text-center py-2 px-4 bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white text-sm font-semibold rounded-lg transition">
+                        Ver Estadísticas
+                    </a>
+                </div>
             </div>
 
-            <div id="card-admin-inscripciones" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
-                <div>
-                    <h2 class="text-lg font-semibold text-emerald-400">Inscripciones y Llaves</h2>
-                    <p class="text-sm text-slate-400 mt-2">Aprueba participantes desde el detalle de cada torneo, genera enfrentamientos y valida resultados.</p>
+            <!-- Verificación de solicitudes de rol -->
+            <div id="card-admin-verificacion-roles" class="bg-slate-800 border border-slate-700 rounded-xl p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-semibold text-emerald-400">Verificación de Solicitudes de Rol</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            Aprueba o rechaza las solicitudes de usuarios que desean convertirse en Administradores o Árbitros.
+                        </p>
+                    </div>
+                    <span class="text-xs text-slate-400">
+                        Pendientes: <strong th:text="${solicitudesRol != null ? #lists.size(solicitudesRol) : 0}" class="text-slate-200">0</strong>
+                    </span>
                 </div>
-                <a id="lnk-admin-llaves" th:href="@{/torneos}"
-                   class="mt-4 inline-block text-center py-2 px-4 bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white text-sm font-semibold rounded-lg transition">
-                    Ir a Mis Torneos
-                </a>
+
+                <div th:if="${solicitudesRol == null or #lists.isEmpty(solicitudesRol)}"
+                     class="text-center py-6 text-xs text-slate-400 border border-dashed border-slate-700 rounded-lg">
+                    No hay solicitudes de cambio de rol pendientes de verificación.
+                </div>
+
+                <div th:if="${solicitudesRol != null and !#lists.isEmpty(solicitudesRol)}" class="overflow-x-auto">
+                    <table id="tbl-solicitudes-rol" class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-xs uppercase text-slate-400">
+                                <th class="py-2.5 px-3">Usuario</th>
+                                <th class="py-2.5 px-3">Correo</th>
+                                <th class="py-2.5 px-3">Rol Solicitado</th>
+                                <th class="py-2.5 px-3 text-right">Verificación</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-700/70 text-sm">
+                            <tr th:each="sol : ${solicitudesRol}">
+                                <td class="py-3 px-3 font-semibold text-white" th:text="${sol.nombreUsuario}">Usuario</td>
+                                <td class="py-3 px-3 text-xs text-slate-300" th:text="${sol.correo}">correo@ejemplo.com</td>
+                                <td class="py-3 px-3">
+                                    <span th:text="${sol.rolSolicitado}"
+                                          class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-950 text-amber-300 border border-amber-500/40">
+                                        ROL
+                                    </span>
+                                </td>
+                                <td class="py-3 px-3 text-right">
+                                    <form th:action="@{/gestion-roles/{id}(id=${sol.idUsuario})}" method="post" class="inline-flex items-center gap-2">
+                                        <button type="submit" name="decision" value="APROBAR"
+                                                class="px-3 py-1 text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-slate-950 rounded-lg transition">
+                                            Aprobar
+                                        </button>
+                                        <button type="submit" name="decision" value="RECHAZAR"
+                                                class="px-3 py-1 text-xs font-semibold bg-red-600/80 hover:bg-red-600 text-white rounded-lg transition">
+                                            Rechazar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
-        <section id="sec-panel-jugador" th:if="${rol == 'JUGADOR'}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div id="card-jug-equipos" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
-                <div>
-                    <h2 class="text-lg font-semibold text-emerald-400">Mi Equipo</h2>
-                    <p class="text-sm text-slate-400 mt-2">Crea tu escuadra competitiva como capitán y gestiona a tus integrantes.</p>
+        <!-- Panel exclusivo para JUGADOR -->
+        <section id="sec-panel-jugador" th:if="${rol == 'JUGADOR'}" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div id="card-jug-torneos" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold text-emerald-400">Explorar Torneos</h2>
+                        <p class="text-sm text-slate-400 mt-2">Consulta las convocatorias abiertas e inscríbete de forma individual o con tu equipo.</p>
+                    </div>
+                    <a id="lnk-jug-torneos" th:href="@{/torneos}"
+                       class="mt-4 inline-block text-center py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
+                        Ver Torneos Abiertos
+                    </a>
                 </div>
-                <a id="lnk-ir-equipos" th:href="@{/equipos}"
-                   class="mt-4 inline-block text-center py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
-                    Gestionar Equipos
-                </a>
+
+                <div id="card-jug-equipos" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold text-emerald-400">Mis Equipos e Inscripciones</h2>
+                        <p class="text-sm text-slate-400 mt-2">Crea tu escuadra, gestiona compañeros y revisa el estado de tus solicitudes.</p>
+                    </div>
+                    <div class="mt-4 flex flex-col sm:flex-row gap-2">
+                        <a id="lnk-jug-equipos" th:href="@{/equipos}"
+                           class="flex-1 text-center py-2 px-3 bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white text-xs font-semibold rounded-lg transition">
+                            Mis Equipos
+                        </a>
+                        <a id="lnk-jug-inscripciones" th:href="@{/inscripciones/mis-inscripciones}"
+                           class="flex-1 text-center py-2 px-3 bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white text-xs font-semibold rounded-lg transition">
+                            Mis Inscripciones
+                        </a>
+                    </div>
+                </div>
+
+                <div id="card-jug-partidas" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold text-emerald-400">Mis Partidas</h2>
+                        <p class="text-sm text-slate-400 mt-2">Consulta tus próximos enfrentamientos y reporta los resultados de tus encuentros.</p>
+                    </div>
+                    <a id="lnk-jug-partidas" th:href="@{/partidas/mis-partidas}"
+                       class="mt-4 inline-block text-center py-2 px-4 bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white text-sm font-semibold rounded-lg transition">
+                        Ver Mis Partidas
+                    </a>
+                </div>
             </div>
 
-            <div id="card-jug-torneos" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
-                <div>
-                    <h2 class="text-lg font-semibold text-emerald-400">Torneos Abiertos</h2>
-                    <p class="text-sm text-slate-400 mt-2">Consulta convocatorias disponibles e inscríbete individualmente o con tu equipo.</p>
-                </div>
-                <a id="lnk-jug-torneos" th:href="@{/torneos}"
-                   class="mt-4 inline-block text-center py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
-                    Explorar Torneos
-                </a>
-            </div>
+            <!-- Solicitud de ascenso de rol con advertencia -->
+            <div id="card-jug-solicitar-rol" class="bg-slate-800 border border-slate-700 rounded-xl p-6 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <h2 class="text-base font-semibold text-emerald-400">¿Deseas organizar torneos o ser árbitro?</h2>
+                        <p class="text-xs text-slate-400">
+                            Solicita un cambio de rol; un Administrador activo verificará y aprobará tu cuenta.
+                        </p>
+                        <p th:if="${usuario.rolSolicitado != null}" class="text-xs text-amber-300 pt-1">
+                            Estado actual: <strong th:text="'Solicitud pendiente para ' + ${usuario.rolSolicitado}">Pendiente</strong>.
+                        </p>
+                    </div>
 
-            <div id="card-jug-inscripciones" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
-                <div>
-                    <h2 class="text-lg font-semibold text-emerald-400">Mis Inscripciones</h2>
-                    <p class="text-sm text-slate-400 mt-2">Revisa el estado de aprobación de tus postulaciones individuales y por equipo.</p>
-                </div>
-                <a id="lnk-jug-inscripciones" th:href="@{/inscripciones/mis-inscripciones}"
-                   class="mt-4 inline-block text-center py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
-                    Ver Solicitudes
-                </a>
-            </div>
+                    <form id="form-solicitar-rol" th:action="@{/solicitar-rol}" method="post"
+                          onsubmit="return confirm('Advertencia: Si un administrador aprueba tu cambio de rol, tu cuenta dejará de ser de tipo JUGADOR y ya no podrás volver a inscribirte como competidor en futuros torneos. ¿Deseas enviar esta solicitud?');"
+                          class="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <select id="sel-rol-solicitado" name="rolSolicitado" required
+                                class="px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+                            <option value="ADMINISTRADOR" th:selected="${usuario.rolSolicitado == 'ADMINISTRADOR'}">Administrador</option>
+                            <option value="ÁRBITRO" th:selected="${usuario.rolSolicitado == 'ÁRBITRO'}">Árbitro</option>
+                        </select>
 
-            <div id="card-jug-partidas" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
-                <div>
-                    <h2 class="text-lg font-semibold text-emerald-400">Mis Partidas</h2>
-                    <p class="text-sm text-slate-400 mt-2">Revisa tus cruces programados y reporta el marcador de tus encuentros.</p>
+                        <button id="btn-solicitar-rol" type="submit"
+                                class="px-4 py-2 bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white text-xs font-semibold rounded-lg transition">
+                            <span th:text="${usuario.rolSolicitado != null ? 'Actualizar Solicitud' : 'Solicitar Rol'}">Solicitar Rol</span>
+                        </button>
+                    </form>
                 </div>
-                <a id="lnk-jug-partidas" th:href="@{/partidas/mis-partidas}"
-                   class="mt-4 inline-block text-center py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
-                    Ver Mis Partidas
-                </a>
+
+                <div id="aviso-cambio-rol" class="p-3 rounded-lg bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200">
+                    <strong>Advertencia:</strong> Si un administrador aprueba tu cambio de rol a <strong>Administrador</strong> o <strong>Árbitro</strong>, tu cuenta dejará de tener permisos de <strong>Jugador</strong> y ya no podrás volver a inscribirte ni competir en torneos.
+                </div>
             </div>
         </section>
 
+        <!-- Panel exclusivo para ÁRBITRO -->
         <section id="sec-panel-arbitro" th:if="${rol == 'ÁRBITRO' or rol == 'ARBITRO'}" class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div id="card-arb-partidas" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
                 <div>
                     <h2 class="text-lg font-semibold text-emerald-400">Partidas Asignadas</h2>
-                    <p class="text-sm text-slate-400 mt-2">Supervisa encuentros, revisa evidencias y valida marcadores oficiales o walkovers.</p>
+                    <p class="text-sm text-slate-400 mt-2">Supervisa los enfrentamientos asignados, revisa evidencias y valida marcadores oficiales.</p>
                 </div>
                 <a id="lnk-arb-partidas" th:href="@{/partidas/arbitro}"
                    class="mt-4 inline-block text-center py-2 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-semibold rounded-lg transition">
-                    Gestionar Partidas
+                    Gestionar Partidas Asignadas
+                </a>
+            </div>
+
+            <div id="card-arb-estadisticas" class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold text-emerald-400">Estadísticas y Ranking Global</h2>
+                    <p class="text-sm text-slate-400 mt-2">Consulta las tablas de posiciones y el rendimiento acumulado de los competidores.</p>
+                </div>
+                <a id="lnk-arb-estadisticas" th:href="@{/estadisticas}"
+                   class="mt-4 inline-block text-center py-2 px-4 bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white text-sm font-semibold rounded-lg transition">
+                    Ver Ranking Global
                 </a>
             </div>
         </section>

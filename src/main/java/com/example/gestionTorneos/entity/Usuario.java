@@ -38,6 +38,9 @@ public class Usuario {
     @Column(name = "fecha_registro", nullable = false)
     private LocalDateTime fechaRegistro;
 
+    @Column(name = "rol_solicitado", length = 30)
+    private String rolSolicitado;
+
     public Usuario() {
     }
 
@@ -46,7 +49,7 @@ public class Usuario {
         this.nombreUsuario = nombreUsuario;
         this.correo = correo;
         this.contrasena = contrasena;
-        this.estado =  estado;
+        this.estado = estado;
         this.fechaRegistro = fechaRegistro;
     }
 
@@ -104,6 +107,14 @@ public class Usuario {
 
     public void setFechaRegistro(LocalDateTime fechaRegistro){
         this.fechaRegistro = fechaRegistro;
+    }
+
+    public String getRolSolicitado(){
+        return rolSolicitado;
+    }
+
+    public void setRolSolicitado(String rolSolicitado){
+        this.rolSolicitado = rolSolicitado;
     }
 
 }
